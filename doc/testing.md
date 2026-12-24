@@ -83,6 +83,7 @@ The GUI tests must be enabled during build with `-DENABLE_GUI_TESTS=ON` (enabled
 The following test suites are currently implemented:
 
 *   **TestTabManager**: Tests tab opening, closing, and management.
+*   **TestAddPreset**: Tests creating a customizer preset from a changed one.
 *   **TestMainWindow**: Tests main window properties and behaviors.
 *   **TestModuleCache**: Tests the caching of modules and file reloading.
 

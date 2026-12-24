@@ -102,4 +102,5 @@ protected:
                                                 DescriptionStyle descriptionStyle);
   QString getJsonFile(const QString& scadFile);
   void cleanSets();
+  bool askToRevert(const ParameterSet& oldSet, const ParameterSet& newSet);
 };

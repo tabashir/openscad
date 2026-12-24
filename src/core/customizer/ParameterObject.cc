@@ -1,5 +1,6 @@
 #include "core/customizer/ParameterObject.h"
 
+#include <algorithm>
 #include <boost/algorithm/string.hpp>
 #include <cstddef>
 #include <map>
@@ -591,6 +592,40 @@ ParameterSet ParameterObjects::exportValues(const std::string& setName)
     output[parameter->name()] = parameter->exportValue();
   }
   return output;
+}
+
+template <typename Parameter, typename Value>
+static bool sameValue(const ParameterObject& object, Value Parameter::*value, const ParameterValues& a,
+                      const ParameterValues& b)
+{
+  const auto decode = [&](const ParameterValues& values) {
+    Parameter parameter = static_cast<const Parameter&>(object);
+    parameter.reset();
+    auto it = values.find(parameter.name());
+    if (it != values.end()) {
+      parameter.importValue(it->second, true);
+    }
+    return parameter.*value;
+  };
+  return decode(a) == decode(b);
+}
+
+bool ParameterObjects::sameValues(const ParameterValues& a, const ParameterValues& b) const
+{
+  return std::all_of(begin(), end(), [&](const std::unique_ptr<ParameterObject>& parameter) {
+    switch (parameter->type()) {
+    case ParameterObject::ParameterType::Bool: return sameValue(*parameter, &BoolParameter::value, a, b);
+    case ParameterObject::ParameterType::String:
+      return sameValue(*parameter, &StringParameter::value, a, b);
+    case ParameterObject::ParameterType::Number:
+      return sameValue(*parameter, &NumberParameter::value, a, b);
+    case ParameterObject::ParameterType::Vector:
+      return sameValue(*parameter, &VectorParameter::value, a, b);
+    case ParameterObject::ParameterType::Enum:
+      return sameValue(*parameter, &EnumParameter::valueIndex, a, b);
+    }
+    return true;
+  });
 }
 
 void ParameterObjects::apply(SourceFile *sourceFile) const

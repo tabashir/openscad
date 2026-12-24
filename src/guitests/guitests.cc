@@ -1,6 +1,7 @@
 #include <QTest>
 #include <iostream>
 
+#include "TestAddPreset.h"
 #include "TestMainWindow.h"
 #include "TestModuleCache.h"
 #include "TestTabManager.h"
@@ -20,6 +21,7 @@ int runAllTest(MainWindow *window)
   std::cout << "******************************* RUN UX TESTS ********************************"
             << std::endl;
   totalTestFailures += runTests<TestTabManager>(window);
+  totalTestFailures += runTests<TestAddPreset>(window);
   totalTestFailures += runTests<TestMainWindow>(window);
   totalTestFailures += runTests<TestModuleCache>(window);
   std::cout << "********************************** RESULTS *********************************"

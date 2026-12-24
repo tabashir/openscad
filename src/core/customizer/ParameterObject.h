@@ -176,5 +176,8 @@ public:
   void reset();
   void importValues(const ParameterSet& values);
   ParameterSet exportValues(const std::string& setName);
+  // Whether importing either would give all parameters the same values. Unlike the
+  // encoded values, this doesn't depend on how a number is written.
+  [[nodiscard]] bool sameValues(const ParameterValues& a, const ParameterValues& b) const;
   void apply(SourceFile *sourceFile) const;
 };
