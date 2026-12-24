@@ -162,6 +162,43 @@
       </widget>
      </item>
      <item>
+      <widget class="QPushButton" name="reloadButton">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Fixed" vsizetype="Minimum">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>40</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>40</width>
+         <height>16777215</height>
+        </size>
+       </property>
+       <property name="toolTip">
+        <string>Reload presets from disk</string>
+       </property>
+       <property name="accessibleName">
+        <string>Reload presets</string>
+       </property>
+       <property name="text">
+        <string/>
+       </property>
+       <property name="icon">
+        <iconset theme="chokusen-reload"/>
+       </property>
+      </widget>
+     </item>
+     <item>
       <widget class="QToolButton" name="parameterMenuButton">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Fixed" vsizetype="Minimum">
@@ -236,6 +273,7 @@
   <tabstop>comboBoxPreset</tabstop>
   <tabstop>addButton</tabstop>
   <tabstop>deleteButton</tabstop>
+  <tabstop>reloadButton</tabstop>
   <tabstop>parameterMenuButton</tabstop>
   <tabstop>scrollArea</tabstop>
  </tabstops>

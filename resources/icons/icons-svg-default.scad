@@ -37,6 +37,7 @@ icons = [
     ["zoom-text-out"],
     ["undo"],
     ["redo"],
+    ["reload"],
     ["indent"],
     ["unindent"],
     ["new"],
@@ -104,6 +105,7 @@ icon(selected_icon) {
     zoom_text_out();
     undo();
     redo();
+    reload();
     indent();
     unindent();
     new();
@@ -429,6 +431,18 @@ module undo() {
 module redo() {
     translate([width / 2, height / 3])
         curved_arrow();
+}
+
+module reload() {
+    r = 0.33 * width;
+    translate([width / 2, height / 2]) {
+        difference() {
+            circle(r + thick / 2);
+            circle(r - thick / 2);
+            polygon([[0, 0], [0, height], [width, height], [width, 0.3 * height]]);
+        }
+        translate([0, r]) polygon([[0, -1.8 * thick], [2.4 * thick, 0], [0, 1.8 * thick]]);
+    }
 }
 
 module indent_document() {
