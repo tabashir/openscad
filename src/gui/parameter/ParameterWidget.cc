@@ -34,6 +34,7 @@
 #include <QString>
 #include <QToolButton>
 #include <QWidget>
+#include <algorithm>
 #include <cassert>
 #include <cstddef>
 #include <filesystem>
@@ -91,6 +92,7 @@ void ParameterWidget::readFile(const QString& scadFile)
   assert(parameters.empty());
   assert(widgets.empty());
 
+  setCurrentScadFile(scadFile);
   QString jsonFile = getJsonFile(scadFile);
   if (!std::filesystem::exists(jsonFile.toStdString()) || this->sets.readFile(jsonFile.toStdString())) {
     this->invalidJsonFile = QString();
@@ -111,6 +113,7 @@ void ParameterWidget::readFile(const QString& scadFile)
 // deleting it.
 void ParameterWidget::saveFile(const QString& scadFile)
 {
+  setCurrentScadFile(scadFile);
   QString jsonFile = getJsonFile(scadFile);
   if (jsonFile == this->invalidJsonFile) {
     if (sets.empty()) {
@@ -275,6 +278,66 @@ void ParameterWidget::on_deleteButton_clicked()
   comboBoxPreset->removeItem(index);
   sets.erase(sets.begin() + (index - 1));
   setModified();
+  autoPreview(true);
+}
+
+// Replace the parameter sets with those in the json file, for when it was
+// changed outside of OpenSCAD. If it can't be read, the current sets are kept.
+void ParameterWidget::on_reloadButton_clicked()
+{
+  const QString jsonFile = getJsonFile(this->currentScadFile);
+  if (!QFile::exists(jsonFile)) {
+    QMessageBox::warning(
+      this, _("Reload presets"),
+      QString(_("%1 was not found. The presets have not been reloaded.")).arg(jsonFile));
+    return;
+  }
+
+  ParameterSets newSets;
+  if (!newSets.readFile(jsonFile.toStdString())) {
+    // Ask before overwriting it, see saveFile().
+    this->invalidJsonFile = jsonFile;
+    QMessageBox::warning(
+      this, _("Reload presets"),
+      QString(_("%1 is unreadable. The presets have not been reloaded.")).arg(jsonFile));
+    return;
+  }
+
+  if (this->modified &&
+      QMessageBox::warning(this, _("Reload presets"),
+                           _("The presets have unsaved changes.\n"
+                             "Do you want to discard them and reload the presets from disk?"),
+                           QMessageBox::Discard | QMessageBox::Cancel,
+                           QMessageBox::Cancel) != QMessageBox::Discard) {
+    return;
+  }
+  this->invalidJsonFile.clear();
+
+  // Keep the same set selected. Names don't have to be unique, so try the same position first.
+  size_t index = comboBoxPreset->currentIndex();
+  if (index > 0) {
+    const std::string name = sets[index - 1].name();
+    if (index > newSets.size() || newSets[index - 1].name() != name) {
+      const auto it = std::find_if(newSets.begin(), newSets.end(),
+                                   [&name](const ParameterSet& set) { return set.name() == name; });
+      index = it == newSets.end() ? 0 : it - newSets.begin() + 1;
+    }
+  }
+
+  sets = std::move(newSets);
+  while (comboBoxPreset->count() > 1) {
+    comboBoxPreset->removeItem(comboBoxPreset->count() - 1);
+  }
+  for (const auto& set : this->sets) {
+    comboBoxPreset->addItem(QString::fromStdString(set.name()));
+  }
+  comboBoxPreset->setCurrentIndex(index);
+
+  setModified(false);
+  // Importing leaves a parameter alone if its new value is invalid. Fall back
+  // to the design default instead of showing the value from before the reload.
+  parameters.reset();
+  loadSet(index);
   autoPreview(true);
 }
 
@@ -462,6 +525,12 @@ ParameterVirtualWidget *ParameterWidget::createParameterWidget(ParameterObject *
     assert(false);
     throw std::runtime_error("Unsupported parameter widget type");
   }
+}
+
+void ParameterWidget::setCurrentScadFile(const QString& scadFile)
+{
+  this->currentScadFile = scadFile;
+  reloadButton->setEnabled(!scadFile.isEmpty());
 }
 
 QString ParameterWidget::getJsonFile(const QString& scadFile)

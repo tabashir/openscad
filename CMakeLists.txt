@@ -1587,17 +1587,21 @@ endif()
 if(ENABLE_GUI_TESTS)
   set(GUITESTS_HEADERS
     src/guitests/guitests.h
+    src/guitests/CustomizerTest.h
     src/guitests/TestModuleCache.h
     src/guitests/TestTabManager.h
     src/guitests/TestMainWindow.h
+    src/guitests/TestReloadPresets.h
     src/guitests/UXTest.h
   )
 
   set(GUITESTS_SOURCES
     src/guitests/guitests.cc
+    src/guitests/CustomizerTest.cc
     src/guitests/TestModuleCache.cc
     src/guitests/TestTabManager.cc
     src/guitests/TestMainWindow.cc
+    src/guitests/TestReloadPresets.cc
     src/guitests/UXTest.cc
   )
 

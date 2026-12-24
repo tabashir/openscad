@@ -29,7 +29,8 @@ void TestModuleCache::testBasicCache()
   QString filename = QString::fromStdString("test-tmp.scad");
   SourceFile *previousFile{nullptr};
   SourceFile *currentFile{nullptr};
-  connect(window, &MainWindow::compilationDone,
+  QObject scope;  // disconnects when the variables captured below go out of scope
+  connect(window, &MainWindow::compilationDone, &scope,
           [&currentFile](SourceFile *file) { currentFile = file; });
 
   window->designActionAutoReload->setChecked(false);  // Disable auto-reload  & preview

@@ -48,6 +48,7 @@ private:
   ParameterObjects parameters;
   std::map<ParameterObject *, std::vector<ParameterVirtualWidget *>> widgets;
 
+  QString currentScadFile;  // the design that the json file belongs to, empty if it has no file yet
   QString invalidJsonFile;  // set if a json file was read that could not be parsed
   QTimer autoPreviewTimer;
   bool modified = false;
@@ -74,6 +75,7 @@ protected slots:
   void onSetNameChanged();
   void on_addButton_clicked();
   void on_deleteButton_clicked();
+  void on_reloadButton_clicked();
   void onCollapseAll();
   void onExpandAll();
   void parameterModified(bool immediate);
@@ -100,6 +102,7 @@ protected:
   std::vector<ParameterGroup> getParameterGroups();
   ParameterVirtualWidget *createParameterWidget(ParameterObject *parameter,
                                                 DescriptionStyle descriptionStyle);
+  void setCurrentScadFile(const QString& scadFile);
   QString getJsonFile(const QString& scadFile);
   void cleanSets();
 };
