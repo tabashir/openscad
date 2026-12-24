@@ -8,7 +8,10 @@
 #include <QStringList>
 #include <QTest>
 #include <QUrl>
+#include <string>
 
+#include "glview/ColorMap.h"
+#include "glview/RenderSettings.h"
 #include "gui/ColorLabel.h"
 #include "gui/ColorList.h"
 #include "gui/ScintillaEditor.h"
@@ -91,4 +94,19 @@ void TestMainWindow::copyColorName()
   QCOMPARE(selectedName->text(), name);
   copy->trigger();
   QCOMPARE(QApplication::clipboard()->text(), name);
+}
+
+void TestMainWindow::unknownColorSchemeUsesDefault()
+{
+  auto& colorscheme = RenderSettings::inst()->colorscheme;
+  const auto original = QString::fromStdString(colorscheme);
+
+  QVERIFY(QMetaObject::invokeMethod(window, "setColorScheme", Q_ARG(QString, "no such scheme")));
+  QCOMPARE(colorscheme, std::string(ColorMap::instance().defaultColorSchemeName()));
+
+  // Known schemes are still used
+  QVERIFY(QMetaObject::invokeMethod(window, "setColorScheme", Q_ARG(QString, "Metallic")));
+  QCOMPARE(colorscheme, std::string("Metallic"));
+
+  QVERIFY(QMetaObject::invokeMethod(window, "setColorScheme", Q_ARG(QString, original)));
 }
