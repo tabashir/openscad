@@ -112,6 +112,7 @@
 #include "geometry/Geometry.h"
 #include "geometry/GeometryCache.h"
 #include "geometry/GeometryEvaluator.h"
+#include "glview/ColorMap.h"
 #include "glview/PolySetRenderer.h"
 #include "glview/RenderSettings.h"
 #if not defined(USE_POLYSET_FOR_CGAL)
@@ -3389,8 +3390,13 @@ void MainWindow::on_editActionPreferences_triggered()
 
 void MainWindow::setColorScheme(const QString& scheme)
 {
-  RenderSettings::inst()->colorscheme = scheme.toStdString();
-  this->qglview->setColorScheme(scheme.toStdString());
+  const auto name = scheme.toStdString();
+  const auto& colorMap = ColorMap::instance();
+  // The scheme from the preferences may no longer exist, e.g. if its file was removed.
+  // Rendering and export rely on RenderSettings having a valid one.
+  const bool found = colorMap.findColorScheme(name) != nullptr;
+  RenderSettings::inst()->colorscheme = found ? name : colorMap.defaultColorSchemeName();
+  this->qglview->setColorScheme(name);
   this->qglview->update();
 }
 
