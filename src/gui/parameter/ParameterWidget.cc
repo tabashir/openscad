@@ -147,7 +147,11 @@ void ParameterWidget::saveFile(const QString& scadFile)
   }
 
   cleanSets();
-  sets.writeFile(jsonFile.toStdString());
+  if (sets.writeFile(jsonFile.toStdString())) {
+    for (auto& set : sets) {
+      set.setBaseline();
+    }
+  }
 }
 
 void ParameterWidget::removeBackupFile(const QString& scadFile)
@@ -256,10 +260,40 @@ void ParameterWidget::on_addButton_clicked()
     QInputDialog::getText(this, _("Create new set of parameter"), _("Enter name of the parameter set"),
                           QLineEdit::Normal, "", &ok);
 
-  if (ok) {
-    createSet(result.trimmed());
+  if (!ok) {
+    return;
   }
+
+  const int oldIndex = comboBoxPreset->currentIndex();
+  createSet(result.trimmed());
   setModified();
+
+  // The changes that were made before creating the new set are also in the old set.
+  if (oldIndex > 0) {
+    ParameterSet& oldSet = sets[oldIndex - 1];
+    if (!parameters.sameValues(oldSet, oldSet.baseline()) && askToRevert(oldSet, sets.back())) {
+      oldSet.revertToBaseline();
+    }
+  }
+}
+
+bool ParameterWidget::askToRevert(const ParameterSet& oldSet, const ParameterSet& newSet)
+{
+  const QString oldName = QString::fromStdString(oldSet.name());
+  const QString newName = QString::fromStdString(newSet.name());
+
+  QMessageBox box(this);
+  box.setIcon(QMessageBox::Question);
+  box.setWindowTitle(_("Create new set of parameter"));
+  box.setTextFormat(Qt::PlainText);
+  box.setText(QString(_("The preset \"%1\" has unsaved changes, which are now also in \"%2\"."))
+                .arg(oldName, newName));
+  box.setInformativeText(QString(_("Do you want to revert the changes in \"%1\"?")).arg(oldName));
+  box.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+  // Reverting is safe, as the new set has the changes. Dismissing the question changes nothing.
+  box.setDefaultButton(QMessageBox::Yes);
+  box.setEscapeButton(QMessageBox::No);
+  return box.exec() == QMessageBox::Yes;
 }
 
 void ParameterWidget::on_deleteButton_clicked()
@@ -375,6 +409,9 @@ void ParameterWidget::parameterModified(bool immediate)
       }
     }
     createSet(name);
+    // The set was created with the design default, before this change.
+    sets.back().erase(parameter->name());
+    sets.back().setBaseline();
   }
 
   size_t setIndex = comboBoxPreset->currentIndex() - 1;
@@ -413,6 +450,7 @@ void ParameterWidget::loadSet(size_t index)
 void ParameterWidget::createSet(const QString& name)
 {
   sets.push_back(parameters.exportValues(name.toStdString()));
+  sets.back().setBaseline();
   comboBoxPreset->addItem(name);
   comboBoxPreset->setCurrentIndex(comboBoxPreset->count() - 1);
   updateSetEditability();

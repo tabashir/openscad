@@ -45,12 +45,13 @@ bool ParameterSets::readFile(const std::string& filename)
       // silently fail to match and leave the parameter at its design default.
       set[normalize_utf8_nfc(value.first)] = value.second;
     }
+    set.setBaseline();
     push_back(set);
   }
   return true;
 }
 
-void ParameterSets::writeFile(const std::string& filename) const
+bool ParameterSets::writeFile(const std::string& filename) const
 {
   boost::property_tree::ptree sets;
   for (const auto& set : *this) {
@@ -68,13 +69,15 @@ void ParameterSets::writeFile(const std::string& filename) const
   std::ofstream f(std::filesystem::u8path(filename));
   if (!f.good()) {
     LOG(message_group::Error, "Cannot open Parameter Set '%1$s' for writing", filename);
-    return;
+    return false;
   }
   try {
     boost::property_tree::write_json(f, root);
   } catch (const boost::property_tree::json_parser_error& e) {
     LOG(message_group::Error, "Cannot write Parameter Set '%1$s': %2$s", filename, e.what());
+    return false;
   }
+  return true;
 }
 
 // Remove a parameter set file. A file that doesn't exist is not an error.

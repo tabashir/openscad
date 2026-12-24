@@ -1589,6 +1589,7 @@ if(ENABLE_GUI_TESTS)
     src/guitests/guitests.h
     src/guitests/CustomizerTest.h
     src/guitests/TestModuleCache.h
+    src/guitests/TestAddPreset.h
     src/guitests/TestTabManager.h
     src/guitests/TestMainWindow.h
     src/guitests/TestReloadPresets.h
@@ -1599,6 +1600,7 @@ if(ENABLE_GUI_TESTS)
     src/guitests/guitests.cc
     src/guitests/CustomizerTest.cc
     src/guitests/TestModuleCache.cc
+    src/guitests/TestAddPreset.cc
     src/guitests/TestTabManager.cc
     src/guitests/TestMainWindow.cc
     src/guitests/TestReloadPresets.cc
