@@ -51,7 +51,7 @@ ParameterVector::ParameterVector(QWidget *parent, VectorParameter *parameter,
     }
   }
 
-  int decimals = decimalsRequired(parameter->defaultValue);
+  decimals = decimalsRequired(parameter->defaultValue);
   double minimum;
   // NOLINTEND(*NewDeleteLeaks)
   if (parameter->minimum) {
@@ -99,7 +99,13 @@ void ParameterVector::valueApplied()
 void ParameterVector::onChanged()
 {
   for (size_t i = 0; i < spinboxes.size(); i++) {
-    parameter->value[i] = spinboxes[i]->value();
+    // Leave the other values alone, as they may have more digits than are shown.
+    // Values that the spin box had to correct are still replaced.
+    const double value = parameter->value[i];
+    const bool corrected = value < spinboxes[i]->minimum() || value > spinboxes[i]->maximum();
+    if (corrected || spinboxes[i]->value() != lastShown[i]) {
+      lastShown[i] = parameter->value[i] = spinboxes[i]->value();
+    }
   }
   if (parameter->value != lastSent) {
     lastSent = parameter->value;
@@ -121,10 +127,9 @@ void ParameterVector::setValue()
   PRINTD("setValue");
 #endif
   lastApplied = lastSent = parameter->value;
+  lastShown.clear();
   for (size_t i = 0; i < spinboxes.size(); i++) {
-    // don't emit valueChanged signal for initial setup
-    spinboxes[i]->blockSignals(true);
-    spinboxes[i]->setValue(parameter->value[i]);
-    spinboxes[i]->blockSignals(false);
+    showValue(spinboxes[i], parameter->value[i], decimals);
+    lastShown.push_back(spinboxes[i]->value());
   }
 }

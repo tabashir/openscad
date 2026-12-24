@@ -122,7 +122,9 @@ void ParameterSlider::commitChange(bool immediate)
   PRINTD(STR("[commit] value=", value, ", parameter->value=", parameter->value, ", lastSent=", lastSent,
              ", lastApplied=", lastApplied));
 #endif
-  if ((immediate && lastApplied != value) || (!immediate && lastSent != value)) {
+  // The calculated value may be slightly off, e.g. 3 * 0.1 isn't exactly 0.3. That's not a change.
+  const auto& last = immediate ? lastApplied : lastSent;
+  if (!last || std::abs(*last - value) > 1e-6 * this->step) {
     lastSent = parameter->value = value;
     emit changed(immediate);
   }

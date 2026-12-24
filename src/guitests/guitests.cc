@@ -4,6 +4,7 @@
 #include "TestMainWindow.h"
 #include "TestModuleCache.h"
 #include "TestTabManager.h"
+#include "TestValueRounding.h"
 
 template <typename TestClass>
 int runTests(MainWindow *window)
@@ -21,6 +22,7 @@ int runAllTest(MainWindow *window)
             << std::endl;
   totalTestFailures += runTests<TestTabManager>(window);
   totalTestFailures += runTests<TestMainWindow>(window);
+  totalTestFailures += runTests<TestValueRounding>(window);
   totalTestFailures += runTests<TestModuleCache>(window);
   std::cout << "********************************** RESULTS *********************************"
             << std::endl;

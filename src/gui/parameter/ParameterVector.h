@@ -25,4 +25,6 @@ private:
   std::vector<QDoubleSpinBox *> spinboxes;
   std::vector<double> lastSent;
   std::vector<double> lastApplied;
+  std::vector<double> lastShown;  // may have fewer digits than the value of the parameter
+  int decimals;
 };
