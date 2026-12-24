@@ -28,3 +28,9 @@ TEST_CASE("decimalsRequired returns at most 7", "[Calc]")
   CHECK(Calc::decimalsRequired(0.123456789) == 7);
   CHECK(Calc::decimalsRequired(1e-9) == 7);
 }
+
+TEST_CASE("decimalsRequired returns at most the given number", "[Calc]")
+{
+  CHECK(Calc::decimalsRequired(1e-9, 16) == 9);
+  CHECK(Calc::decimalsRequired(0.25, 1) == 1);
+}

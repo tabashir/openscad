@@ -6,6 +6,7 @@
 #include "TestModuleCache.h"
 #include "TestReloadPresets.h"
 #include "TestTabManager.h"
+#include "TestValueRounding.h"
 
 template <typename TestClass>
 int runTests(MainWindow *window)
@@ -24,6 +25,7 @@ int runAllTest(MainWindow *window)
   totalTestFailures += runTests<TestTabManager>(window);
   totalTestFailures += runTests<TestAddPreset>(window);
   totalTestFailures += runTests<TestMainWindow>(window);
+  totalTestFailures += runTests<TestValueRounding>(window);
   totalTestFailures += runTests<TestModuleCache>(window);
   totalTestFailures += runTests<TestReloadPresets>(window);
   std::cout << "********************************** RESULTS *********************************"

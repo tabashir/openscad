@@ -40,10 +40,9 @@ double Calc::lerp(double a, double b, double t)
   return (1 - t) * a + t * b;
 }
 
-int Calc::decimalsRequired(double value)
+int Calc::decimalsRequired(double value, int maxDecimals)
 {
   using double_conversion::DoubleToStringConverter;
-  constexpr int maxDecimals = 7;
   if (!std::isfinite(value)) return 0;
 
   // The shortest digits that give the same number, e.g. "57" with the point at 0 for 0.57.

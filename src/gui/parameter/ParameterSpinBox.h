@@ -23,4 +23,6 @@ private:
   NumberParameter *parameter;
   boost::optional<double> lastSent;
   boost::optional<double> lastApplied;
+  double lastShown = 0;  // may have fewer digits than the value of the parameter
+  int decimals;
 };

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QDoubleSpinBox>
 #include <QWidget>
 #include <boost/optional.hpp>
 #include <vector>
@@ -43,4 +44,7 @@ private:
 protected:
   static int decimalsRequired(double value);
   static int decimalsRequired(const std::vector<double>& values);
+  // Shows a value from the design or a preset without rounding it to the usual
+  // number of decimals, and without emitting valueChanged().
+  static void showValue(QDoubleSpinBox *spinBox, double value, int usualDecimals);
 };

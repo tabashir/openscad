@@ -20,7 +20,7 @@ ParameterSpinBox::ParameterSpinBox(QWidget *parent, NumberParameter *parameter,
   doubleSpinBox->installEventFilter(ignoreWheelWhenNotFocused);
   doubleSpinBox->setKeyboardTracking(true);
 
-  int decimals = decimalsRequired(parameter->defaultValue);
+  decimals = decimalsRequired(parameter->defaultValue);
   double minimum;
   if (parameter->minimum) {
     minimum = *parameter->minimum;
@@ -67,7 +67,9 @@ void ParameterSpinBox::onChanged(double value)
   PRINTD(STR("[changed] value=", value, ", parameter->value=", parameter->value, ", lastSent=", lastSent,
              ", lastApplied=", lastApplied));
 #endif
-  parameter->value = value;
+  // The Enter key emits valueChanged() even if nothing was changed.
+  if (value == lastShown) return;
+  lastShown = parameter->value = value;
   if (lastSent != value) {
     lastSent = value;
     emit changed(false);
@@ -89,5 +91,11 @@ void ParameterSpinBox::onEditingFinished()
 void ParameterSpinBox::setValue()
 {
   lastApplied = lastSent = parameter->value;
-  doubleSpinBox->setValue(parameter->value);
+  if (parameter->value < doubleSpinBox->minimum() || parameter->value > doubleSpinBox->maximum()) {
+    // The spin box corrects it, which counts as a change.
+    doubleSpinBox->setValue(parameter->value);
+  } else {
+    showValue(doubleSpinBox, parameter->value, decimals);
+  }
+  lastShown = doubleSpinBox->value();
 }
