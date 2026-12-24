@@ -140,6 +140,17 @@ void configureOpenGLContext()
 #endif
 }
 
+// We only use Qt Multimedia to play the render complete sound, but creating a QSoundEffect
+// can make Qt's FFmpeg backend probe the video acceleration devices. With NVIDIA drivers,
+// that can initialize CUDA and keep /dev/nvidia-uvm open until we exit.
+// The value "," is an empty device list (Qt 6.6+). Any value set by the user takes precedence.
+void disableMultimediaHardwareProbing()
+{
+  for (const char *name : {"QT_FFMPEG_DECODING_HW_DEVICE_TYPES", "QT_FFMPEG_ENCODING_HW_DEVICE_TYPES"}) {
+    if (!qEnvironmentVariableIsSet(name)) qputenv(name, ",");
+  }
+}
+
 }  // namespace
 
 void setGlobalTheme()
@@ -214,6 +225,7 @@ int gui(std::vector<std::string>& inputFiles, const std::filesystem::path& origi
         char **argv, const std::string& gui_test, const bool reset_window_settings)
 {
   configureOpenGLContext();
+  disableMultimediaHardwareProbing();
   OpenSCADApp app(argc, argv);
   setGlobalTheme();
 
