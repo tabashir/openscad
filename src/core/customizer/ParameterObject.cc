@@ -2,6 +2,7 @@
 
 #include <boost/algorithm/string.hpp>
 #include <cstddef>
+#include <double-conversion/double-conversion.h>
 #include <map>
 #include <memory>
 #include <sstream>
@@ -30,6 +31,19 @@ bool set_enum_value(json& o, const std::string& name, const EnumParameter::EnumI
     o[name] = std::get<std::string>(itemValue);
     return false;
   }
+}
+
+// Returns the shortest number that reads back as exactly the same value.
+std::string encodeNumber(double value)
+{
+  using double_conversion::DoubleToStringConverter;
+  // Switches to exponents below 1e-6 and from 1e21, like JavaScript.
+  static const DoubleToStringConverter converter(DoubleToStringConverter::EMIT_POSITIVE_EXPONENT_SIGN,
+                                                 "inf", "nan", 'e', -6, 21, 0, 0);
+  char buffer[32];
+  double_conversion::StringBuilder builder(buffer, sizeof(buffer));
+  converter.ToShortest(value, &builder);
+  return builder.Finalize();
 }
 
 }  // namespace
@@ -203,18 +217,17 @@ bool VectorParameter::importValue(boost::property_tree::ptree encodedValue, bool
 
 boost::property_tree::ptree VectorParameter::exportValue() const
 {
-  std::stringstream encoded;
-  encoded << "[";
+  std::string encoded = "[";
   for (size_t i = 0; i < value.size(); i++) {
     if (i > 0) {
-      encoded << ", ";
+      encoded += ", ";
     }
-    encoded << value[i];
+    encoded += encodeNumber(value[i]);
   }
-  encoded << "]";
+  encoded += "]";
 
   boost::property_tree::ptree output;
-  output.data() = encoded.str();
+  output.data() = encoded;
   return output;
 }
 
