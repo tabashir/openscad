@@ -148,7 +148,7 @@ bool NumberParameter::importValue(boost::property_tree::ptree encodedValue, bool
 boost::property_tree::ptree NumberParameter::exportValue() const
 {
   boost::property_tree::ptree output;
-  output.put_value<double>(value);
+  output.data() = encodeNumber(value);
   return output;
 }
 
@@ -282,7 +282,7 @@ boost::property_tree::ptree EnumParameter::exportValue() const
   const EnumValue& itemValue = items[valueIndex].value;
   boost::property_tree::ptree output;
   if (std::holds_alternative<double>(itemValue)) {
-    output.put_value<double>(std::get<double>(itemValue));
+    output.data() = encodeNumber(std::get<double>(itemValue));
   } else {
     output.data() = std::get<std::string>(itemValue);
   }
