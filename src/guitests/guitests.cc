@@ -2,6 +2,7 @@
 #include <iostream>
 
 #include "TestAddPreset.h"
+#include "TestComparePresets.h"
 #include "TestMainWindow.h"
 #include "TestModuleCache.h"
 #include "TestPresetName.h"
@@ -26,6 +27,7 @@ int runAllTest(MainWindow *window)
   totalTestFailures += runTests<TestTabManager>(window);
   totalTestFailures += runTests<TestAddPreset>(window);
   totalTestFailures += runTests<TestMainWindow>(window);
+  totalTestFailures += runTests<TestComparePresets>(window);
   totalTestFailures += runTests<TestPresetName>(window);
   totalTestFailures += runTests<TestValueRounding>(window);
   totalTestFailures += runTests<TestModuleCache>(window);

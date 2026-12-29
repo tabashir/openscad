@@ -1396,6 +1396,7 @@ set(GUI_SOURCES
   src/gui/parameter/GroupWidget.cc
   src/gui/parameter/ParameterCheckBox.cc
   src/gui/parameter/ParameterComboBox.cc
+  src/gui/parameter/ParameterCompareDialog.cc
   src/gui/parameter/ParameterSlider.cc
   src/gui/parameter/ParameterSpinBox.cc
   src/gui/parameter/ParameterText.cc
@@ -1470,6 +1471,7 @@ set(GUI_HEADERS
     src/gui/parameter/GroupWidget.h
     src/gui/parameter/ParameterCheckBox.h
     src/gui/parameter/ParameterComboBox.h
+    src/gui/parameter/ParameterCompareDialog.h
     src/gui/parameter/ParameterSlider.h
     src/gui/parameter/ParameterSpinBox.h
     src/gui/parameter/ParameterText.h
@@ -1591,6 +1593,7 @@ if(ENABLE_GUI_TESTS)
     src/guitests/TestModuleCache.h
     src/guitests/TestAddPreset.h
     src/guitests/TestTabManager.h
+    src/guitests/TestComparePresets.h
     src/guitests/TestPresetName.h
     src/guitests/TestValueRounding.h
     src/guitests/TestMainWindow.h
@@ -1604,6 +1607,7 @@ if(ENABLE_GUI_TESTS)
     src/guitests/TestModuleCache.cc
     src/guitests/TestAddPreset.cc
     src/guitests/TestTabManager.cc
+    src/guitests/TestComparePresets.cc
     src/guitests/TestPresetName.cc
     src/guitests/TestValueRounding.cc
     src/guitests/TestMainWindow.cc

@@ -585,16 +585,66 @@ void ParameterObjects::reset()
   }
 }
 
+static void importParameter(ParameterObject& parameter, const ParameterSet& values)
+{
+  auto it = values.find(parameter.name());
+  if (it == values.end()) {
+    parameter.reset();
+  } else {
+    parameter.importValue(it->second, true);
+  }
+}
+
 void ParameterObjects::importValues(const ParameterSet& values)
 {
   for (const auto& parameter : *this) {
-    auto it = values.find(parameter->name());
-    if (it == values.end()) {
-      parameter->reset();
-    } else {
-      parameter->importValue(it->second, true);
-    }
+    importParameter(*parameter, values);
   }
+}
+
+// Returns null if importing doesn't change the value.
+template <typename Parameter, typename GetValue>
+static std::unique_ptr<ParameterObject> importedIfDifferent(const ParameterObject& object,
+                                                            const ParameterSet& values,
+                                                            const GetValue& getValue)
+{
+  const auto& current = static_cast<const Parameter&>(object);
+  auto other = std::make_unique<Parameter>(current);
+  importParameter(*other, values);
+  if (getValue(*other) == getValue(current)) return nullptr;
+  return other;
+}
+
+std::vector<ParameterDifference> ParameterObjects::differences(const ParameterSet& values) const
+{
+  const auto value = [](const auto& parameter) { return parameter.value; };
+  const auto itemValue = [](const EnumParameter& parameter) {
+    return parameter.items[parameter.valueIndex].value;
+  };
+
+  std::vector<ParameterDifference> output;
+  for (const auto& parameter : *this) {
+    std::unique_ptr<ParameterObject> other;
+    switch (parameter->type()) {
+    case ParameterObject::ParameterType::Bool:
+      other = importedIfDifferent<BoolParameter>(*parameter, values, value);
+      break;
+    case ParameterObject::ParameterType::String:
+      other = importedIfDifferent<StringParameter>(*parameter, values, value);
+      break;
+    case ParameterObject::ParameterType::Number:
+      other = importedIfDifferent<NumberParameter>(*parameter, values, value);
+      break;
+    case ParameterObject::ParameterType::Vector:
+      other = importedIfDifferent<VectorParameter>(*parameter, values, value);
+      break;
+    case ParameterObject::ParameterType::Enum:
+      other = importedIfDifferent<EnumParameter>(*parameter, values, itemValue);
+      break;
+    }
+    if (other) output.push_back({parameter.get(), std::move(other)});
+  }
+  return output;
 }
 
 ParameterSet ParameterObjects::exportValues(const std::string& setName)

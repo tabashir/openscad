@@ -25,11 +25,13 @@
  */
 #pragma once
 
+#include <QPointer>
 #include <QString>
 #include <QTimer>
 #include <QWidget>
 #include <cstddef>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -38,6 +40,8 @@
 #include "gui/parameter/ParameterVirtualWidget.h"
 #include "gui/qtgettext.h"  // IWYU pragma: keep
 #include "ui_ParameterWidget.h"
+
+class ParameterCompareDialog;
 
 class ParameterWidget : public QWidget, public Ui::ParameterWidget
 {
@@ -52,6 +56,8 @@ private:
   QString invalidJsonFile;  // set if a json file was read that could not be parsed
   QTimer autoPreviewTimer;
   bool modified = false;
+  QPointer<ParameterCompareDialog> compareDialog;
+  bool reopenCompareDialog = false;
 
 public:
   ParameterWidget(QWidget *parent = nullptr);
@@ -63,6 +69,11 @@ public:
   void applyParameters(SourceFile *sourceFile);
   bool childHasFocus();
   bool isModified() const { return modified; }
+
+  // The index of a set is that of its item in comboBoxPreset, so 0 is the design default.
+  std::vector<ParameterDifference> differencesTo(int setIndex) const;
+  // Copies the values of these parameters from another set to the current one.
+  void copyValues(int setIndex, const std::set<std::string>& names);
 
 public slots:
   void setModified(bool modified = true);
@@ -78,6 +89,7 @@ protected slots:
   void on_reloadButton_clicked();
   void onCollapseAll();
   void onExpandAll();
+  void onCompare();
   void parameterModified(bool immediate);
   void loadSet(size_t index);
   void createSet(const QString& name);
@@ -87,6 +99,8 @@ protected slots:
   void on_comboBoxDetails_currentIndexChanged(int);
 
 signals:
+  // emitted when a set was loaded, and when the sets or their values have changed
+  void setsChanged();
   // emitted when the effective values of the parameters have changed,
   // and the model view can be updated
   void parametersChanged();
@@ -95,6 +109,8 @@ signals:
   void modificationChanged();
 
 protected:
+  bool event(QEvent *event) override;
+
   struct ParameterGroup {
     QString name;
     std::vector<ParameterObject *> parameters;
@@ -104,6 +120,8 @@ protected:
                                                 DescriptionStyle descriptionStyle);
   void setCurrentScadFile(const QString& scadFile);
   QString getJsonFile(const QString& scadFile);
+  ParameterSet getSet(int setIndex) const;
+  void createNumberedSet();
   QString suggestSetName() const;
   QString askForSetName(const QString& suggestion, bool *ok);
   void cleanSets();

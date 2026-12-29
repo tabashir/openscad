@@ -169,12 +169,19 @@ public:
   std::vector<EnumItem> items;
 };
 
+struct ParameterDifference {
+  const ParameterObject *current;
+  std::unique_ptr<ParameterObject> other;  // the same parameter with the other value
+};
+
 class ParameterObjects : public std::vector<std::unique_ptr<ParameterObject>>
 {
 public:
   static ParameterObjects fromSourceFile(const SourceFile *sourceFile);
   void reset();
   void importValues(const ParameterSet& values);
+  // The parameters that would change if the values were imported.
+  [[nodiscard]] std::vector<ParameterDifference> differences(const ParameterSet& values) const;
   ParameterSet exportValues(const std::string& setName);
   // Whether importing either would give all parameters the same values. Unlike the
   // encoded values, this doesn't depend on how a number is written.

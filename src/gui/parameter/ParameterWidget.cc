@@ -26,6 +26,7 @@
 #include "gui/parameter/ParameterWidget.h"
 
 #include <QAction>
+#include <QEvent>
 #include <QInputDialog>
 #include <QLayoutItem>
 #include <QLineEdit>
@@ -53,6 +54,7 @@
 #include "gui/parameter/GroupWidget.h"
 #include "gui/parameter/ParameterCheckBox.h"
 #include "gui/parameter/ParameterComboBox.h"
+#include "gui/parameter/ParameterCompareDialog.h"
 #include "gui/parameter/ParameterSlider.h"
 #include "gui/parameter/ParameterSpinBox.h"
 #include "gui/parameter/ParameterText.h"
@@ -78,6 +80,9 @@ ParameterWidget::ParameterWidget(QWidget *parent) : QWidget(parent)
 
   QAction *expandAction = customizer_menu->addAction(_("Expand All"));
   connect(expandAction, &QAction::triggered, this, &ParameterWidget::onExpandAll);
+
+  QAction *compareAction = customizer_menu->addAction(_("Compare Presets..."));
+  connect(compareAction, &QAction::triggered, this, &ParameterWidget::onCompare);
 
   QString fontfamily = GlobalPreferences::inst()->getValue("advanced/customizerFontFamily").toString();
   uint fontsize = GlobalPreferences::inst()->getValue("advanced/customizerFontSize").toUInt();
@@ -207,6 +212,7 @@ void ParameterWidget::setModified(bool modified)
     this->modified = modified;
     emit modificationChanged();
   }
+  emit setsChanged();
 }
 
 void ParameterWidget::emitParametersChanged()
@@ -339,6 +345,7 @@ void ParameterWidget::on_addButton_clicked()
     ParameterSet& oldSet = sets[oldIndex - 1];
     if (!parameters.sameValues(oldSet, oldSet.baseline()) && askToRevert(oldSet, sets.back())) {
       oldSet.revertToBaseline();
+      emit setsChanged();
     }
   }
 }
@@ -455,6 +462,86 @@ void ParameterWidget::onExpandAll()
   }
 }
 
+void ParameterWidget::onCompare()
+{
+  if (!compareDialog) {
+    compareDialog = new ParameterCompareDialog(this);
+  }
+  compareDialog->show();
+  compareDialog->raise();
+  compareDialog->activateWindow();
+}
+
+bool ParameterWidget::event(QEvent *event)
+{
+  // Unlike the normal hide and show events, these are only sent if this widget
+  // itself is hidden or shown, which happens when another tab is selected.
+  if (event->type() == QEvent::HideToParent && compareDialog && compareDialog->isVisible()) {
+    compareDialog->hide();
+    reopenCompareDialog = true;
+  } else if (event->type() == QEvent::ShowToParent && reopenCompareDialog) {
+    reopenCompareDialog = false;
+    if (compareDialog) compareDialog->show();
+  }
+  return QWidget::event(event);
+}
+
+ParameterSet ParameterWidget::getSet(int setIndex) const
+{
+  return setIndex > 0 ? sets.at(setIndex - 1) : ParameterSet();
+}
+
+std::vector<ParameterDifference> ParameterWidget::differencesTo(int setIndex) const
+{
+  return parameters.differences(getSet(setIndex));
+}
+
+void ParameterWidget::copyValues(int setIndex, const std::set<std::string>& names)
+{
+  const ParameterSet other = getSet(setIndex);
+  if (comboBoxPreset->currentIndex() == 0) {
+    createNumberedSet();
+  }
+
+  ParameterSet& current = sets[comboBoxPreset->currentIndex() - 1];
+  for (const auto& [parameter, parameterWidgets] : widgets) {
+    if (!names.count(parameter->name())) continue;
+
+    auto it = other.find(parameter->name());
+    if (it == other.end()) {
+      parameter->reset();
+      current[parameter->name()] = parameter->exportValue();
+    } else {
+      parameter->importValue(it->second, true);
+      current[parameter->name()] = it->second;
+    }
+    for (ParameterVirtualWidget *widget : parameterWidgets) {
+      widget->setValue();
+    }
+  }
+
+  setModified();
+  autoPreview(true);
+}
+
+// Creates a set with the current values, and a name that isn't used yet.
+void ParameterWidget::createNumberedSet()
+{
+  std::set<std::string> setNames;
+  for (const auto& set : this->sets) {
+    setNames.insert(set.name());
+  }
+
+  QString name;
+  for (int i = 1;; i++) {
+    name = _("New set ") + QString::number(i);
+    if (setNames.count(name.toStdString()) == 0) {
+      break;
+    }
+  }
+  createSet(name);
+}
+
 void ParameterWidget::parameterModified(bool immediate)
 {
   auto *widget = (ParameterVirtualWidget *)sender();
@@ -462,19 +549,7 @@ void ParameterWidget::parameterModified(bool immediate)
 
   // When attempting to modify the design default, create a new set to edit.
   if (comboBoxPreset->currentIndex() == 0) {
-    std::set<std::string> setNames;
-    for (const auto& set : this->sets) {
-      setNames.insert(set.name());
-    }
-
-    QString name;
-    for (int i = 1;; i++) {
-      name = _("New set ") + QString::number(i);
-      if (setNames.count(name.toStdString()) == 0) {
-        break;
-      }
-    }
-    createSet(name);
+    createNumberedSet();
     // The set was created with the design default, before this change.
     sets.back().erase(parameter->name());
     sets.back().setBaseline();
@@ -511,6 +586,7 @@ void ParameterWidget::loadSet(size_t index)
       widget->setValue();
     }
   }
+  emit setsChanged();
 }
 
 void ParameterWidget::createSet(const QString& name)
