@@ -3,6 +3,7 @@
 
 #include "TestMainWindow.h"
 #include "TestModuleCache.h"
+#include "TestPresetName.h"
 #include "TestTabManager.h"
 
 template <typename TestClass>
@@ -21,6 +22,7 @@ int runAllTest(MainWindow *window)
             << std::endl;
   totalTestFailures += runTests<TestTabManager>(window);
   totalTestFailures += runTests<TestMainWindow>(window);
+  totalTestFailures += runTests<TestPresetName>(window);
   totalTestFailures += runTests<TestModuleCache>(window);
   std::cout << "********************************** RESULTS *********************************"
             << std::endl;

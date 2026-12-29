@@ -101,5 +101,7 @@ protected:
   ParameterVirtualWidget *createParameterWidget(ParameterObject *parameter,
                                                 DescriptionStyle descriptionStyle);
   QString getJsonFile(const QString& scadFile);
+  QString suggestSetName() const;
+  QString askForSetName(const QString& suggestion, bool *ok);
   void cleanSets();
 };

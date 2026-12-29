@@ -84,6 +84,7 @@ The following test suites are currently implemented:
 
 *   **TestTabManager**: Tests tab opening, closing, and management.
 *   **TestMainWindow**: Tests main window properties and behaviors.
+*   **TestPresetName**: Tests the name that is suggested for a new customizer preset.
 *   **TestModuleCache**: Tests the caching of modules and file reloading.
 
 ### Test Parameters
