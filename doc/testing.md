@@ -85,6 +85,7 @@ The following test suites are currently implemented:
 *   **TestTabManager**: Tests tab opening, closing, and management.
 *   **TestAddPreset**: Tests creating a customizer preset from a changed one.
 *   **TestMainWindow**: Tests main window properties and behaviors.
+*   **TestPresetName**: Tests the name that is suggested for a new customizer preset.
 *   **TestValueRounding**: Tests that selecting a customizer preset doesn't change its values.
 *   **TestModuleCache**: Tests the caching of modules and file reloading.
 *   **TestReloadPresets**: Tests reloading the customizer presets from disk.

@@ -4,6 +4,7 @@
 #include "TestAddPreset.h"
 #include "TestMainWindow.h"
 #include "TestModuleCache.h"
+#include "TestPresetName.h"
 #include "TestReloadPresets.h"
 #include "TestTabManager.h"
 #include "TestValueRounding.h"
@@ -25,6 +26,7 @@ int runAllTest(MainWindow *window)
   totalTestFailures += runTests<TestTabManager>(window);
   totalTestFailures += runTests<TestAddPreset>(window);
   totalTestFailures += runTests<TestMainWindow>(window);
+  totalTestFailures += runTests<TestPresetName>(window);
   totalTestFailures += runTests<TestValueRounding>(window);
   totalTestFailures += runTests<TestModuleCache>(window);
   totalTestFailures += runTests<TestReloadPresets>(window);

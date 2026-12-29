@@ -1591,6 +1591,7 @@ if(ENABLE_GUI_TESTS)
     src/guitests/TestModuleCache.h
     src/guitests/TestAddPreset.h
     src/guitests/TestTabManager.h
+    src/guitests/TestPresetName.h
     src/guitests/TestValueRounding.h
     src/guitests/TestMainWindow.h
     src/guitests/TestReloadPresets.h
@@ -1603,6 +1604,7 @@ if(ENABLE_GUI_TESTS)
     src/guitests/TestModuleCache.cc
     src/guitests/TestAddPreset.cc
     src/guitests/TestTabManager.cc
+    src/guitests/TestPresetName.cc
     src/guitests/TestValueRounding.cc
     src/guitests/TestMainWindow.cc
     src/guitests/TestReloadPresets.cc

@@ -28,9 +28,11 @@
 #include <QAction>
 #include <QInputDialog>
 #include <QLayoutItem>
+#include <QLineEdit>
 #include <QMenu>
 #include <QFile>
 #include <QMessageBox>
+#include <QRegularExpression>
 #include <QString>
 #include <QToolButton>
 #include <QWidget>
@@ -253,12 +255,76 @@ void ParameterWidget::onSetNameChanged()
   setModified();
 }
 
+// Returns the name of the current set with a free number added, such as
+// "name.1", or the next free number if it already has one. Returns an empty
+// string for the design default.
+QString ParameterWidget::suggestSetName() const
+{
+  const int index = comboBoxPreset->currentIndex();
+  if (index <= 0) {
+    return {};
+  }
+
+  QStringList names;
+  for (const auto& set : sets) {
+    names << QString::fromStdString(set.name());
+  }
+
+  QString base = names[index - 1].trimmed();
+  if (base.isEmpty()) {
+    return {};
+  }
+
+  int number = 0;
+  int digits = 1;
+  static const QRegularExpression numbered("^(.+)\\.([0-9]{1,9})$");
+  const auto match = numbered.match(base);
+  if (match.hasMatch()) {
+    // Don't count up a decimal, as in "width 2.5". It's not a decimal if there
+    // is a set without the number, or another number before it.
+    static const QRegularExpression digitAtEnd("[0-9]$");
+    const QString prefix = match.captured(1);
+    if (!prefix.contains(digitAtEnd) || names.contains(prefix) || prefix.contains(numbered)) {
+      base = prefix;
+      number = match.captured(2).toInt();
+      digits = match.captured(2).size();
+    }
+  }
+
+  QString name;
+  do {
+    number++;
+    name = base + "." + QString::number(number).rightJustified(digits, '0');
+  } while (names.contains(name));
+  return name;
+}
+
+// Like QInputDialog::getText(), but the text isn't selected, as typing would
+// replace it.
+QString ParameterWidget::askForSetName(const QString& suggestion, bool *ok)
+{
+  QInputDialog dialog(this);
+  dialog.setWindowTitle(_("Create new set of parameter"));
+  dialog.setLabelText(_("Enter name of the parameter set"));
+  dialog.setTextValue(suggestion);
+
+  if (auto *edit = dialog.findChild<QLineEdit *>()) {
+    // Make room for long names, up to a limit.
+    const QFontMetrics metrics = edit->fontMetrics();
+    edit->setMinimumWidth(qMin(metrics.horizontalAdvance(suggestion) + 4 * metrics.averageCharWidth(),
+                               80 * metrics.averageCharWidth()));
+    // The dialog selects the text when it's shown.
+    QTimer::singleShot(0, edit, [edit]() { edit->end(false); });
+  }
+
+  *ok = dialog.exec() == QDialog::Accepted;
+  return dialog.textValue();
+}
+
 void ParameterWidget::on_addButton_clicked()
 {
   bool ok = true;
-  QString result =
-    QInputDialog::getText(this, _("Create new set of parameter"), _("Enter name of the parameter set"),
-                          QLineEdit::Normal, "", &ok);
+  QString result = askForSetName(suggestSetName(), &ok);
 
   if (!ok) {
     return;

@@ -104,6 +104,8 @@ protected:
                                                 DescriptionStyle descriptionStyle);
   void setCurrentScadFile(const QString& scadFile);
   QString getJsonFile(const QString& scadFile);
+  QString suggestSetName() const;
+  QString askForSetName(const QString& suggestion, bool *ok);
   void cleanSets();
   bool askToRevert(const ParameterSet& oldSet, const ParameterSet& newSet);
 };
